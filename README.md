@@ -1,5 +1,8 @@
 # Break Dashboard
 
+![Break Dashboard screenshot](Mock.png)
+
+
 A break-tracking dashboard for restaurants using the Toast POS. Each location runs a small Raspberry Pi connected to a back-of-house monitor. The Pi just renders — a single shared Cloudflare Worker handles authentication and proxies the Toast API.
 
 ## What it shows
