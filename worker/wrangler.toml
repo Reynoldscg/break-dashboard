@@ -1,0 +1,27 @@
+name = "break-dashboard"
+main = "src/index.js"
+compatibility_date = "2025-04-01"
+
+# Static assets for index.html / admin.html. Anything not handled by the
+# worker code (i.e., /api/*) gets served from this directory.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# KV namespace for persisted state (messages, theme, cached tokens, cached
+# employee/job lookups). Run `wrangler kv namespace create STATE` once, then
+# paste the resulting id below.
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_WITH_KV_ID"
+
+# Per-location Toast credentials are stored as Secrets, not in this file.
+# See README.md for the `wrangler secret put ...` commands.
+
+# Non-secret config:
+[vars]
+BREAK_INTERVAL_HOURS = "3"
+# Comma-separated list of integration accounts to exclude at every location.
+# Per-location additions go in the EXCLUDED_NAMES_<LOC> secret.
+EXCLUDED_NAMES_GLOBAL = "Backoffice Admin,Catering Sync,Delivery Service,Inventory Bot,Kitchen Display,Loyalty Integration,Online Orders,POS Terminal,Reporting Bot,Test Account"

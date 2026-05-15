@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Break Adherence</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f4f5f7;
+      color: #1a1a2e;
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 0 2vw;
+      padding: 2vh 2.5vw;
+    }
+
+    /* ── Left column ── */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      padding-right: 2vw;
+      border-right: 1px solid #e0e0e8;
+    }
+
+    .left-col h1 {
+      font-size: clamp(10px, 1.2vh, 16px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 0.8vh;
+    }
+
+    .date-display {
+      font-size: clamp(22px, 4vh, 64px);
+      font-weight: 300;
+      color: #222;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .time-display {
+      font-size: clamp(13px, 2vh, 30px);
+      color: #777;
+      margin-top: 0.5vh;
+    }
+
+    .missed-badge {
+      display: inline-block;
+      border: 2px solid #2563eb;
+      color: #2563eb;
+      border-radius: 8px;
+      padding: 0.7vh 1vw;
+      font-size: clamp(13px, 1.8vh, 24px);
+      font-weight: 600;
+      background: #fff;
+      margin-top: 3vh;
+    }
+
+    .missed-badge.zero {
+      border-color: #aaa;
+      color: #aaa;
+    }
+
+    .dash-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8vh;
+      margin-top: 1.2vh;
+    }
+
+    .dash-msg {
+      border-radius: 10px;
+      padding: 0.6vh 0.9vw;
+      font-size: var(--name-font, 16px);
+      font-weight: 600;
+      border-width: 2px;
+      border-style: solid;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    /* ── Right column ── */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Error banner */
+    .error-bar {
+      background: #fee2e2;
+      color: #991b1b;
+      border-radius: 8px;
+      padding: 1vh 1.5vw;
+      margin-bottom: 1vh;
+      font-size: clamp(12px, 1.5vh, 20px);
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .table-wrap {
+      overflow: hidden;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: #f9f9fb;
+      border-bottom: 1px solid #e8e8f0;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.8vh 1.5vw;
+      font-size: var(--th-font, 11px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+    }
+
+    th.right, td.right { text-align: right; }
+
+    tbody tr {
+      border-bottom: 1px solid #f0f0f5;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    td {
+      padding: 0 1.5vw;
+      height: var(--row-height, 60px);
+      font-size: var(--cell-font, 15px);
+      vertical-align: middle;
+    }
+
+    .worker-name {
+      font-size: var(--name-font, 16px);
+      font-weight: 600;
+      color: #1a1a2e;
+      line-height: 1.2;
+    }
+
+    .worker-job {
+      font-size: var(--job-font, 12px);
+      color: #888;
+      margin-top: 0.2em;
+    }
+
+    /* Break status pill */
+    .break-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.45em 2.2em;
+      border-radius: 20px;
+      font-size: var(--pill-font, 13px);
+      font-weight: 600;
+    }
+
+    :root {
+      --ok-fg:    #166534; --ok-bg:    #dcfce7;
+      --soon-fg:  #92400e; --soon-bg:  #fef3c7;
+      --break-fg: #1e40af; --break-bg: #dbeafe;
+      --over-fg:  #991b1b; --over-bg:  #fee2e2;
+    }
+
+    .pill-ok        { background: var(--ok-bg);    color: var(--ok-fg); }
+    .pill-soon      { background: var(--soon-bg);  color: var(--soon-fg); }
+    .pill-overdue   { background: var(--over-bg);  color: var(--over-fg); }
+    .pill-on-break  { background: var(--break-bg); color: var(--break-fg); }
+    .pill-break-over{ background: var(--over-bg);  color: var(--over-fg); }
+
+    .dot {
+      width: var(--dot-size, 7px);
+      height: var(--dot-size, 7px);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-ok         { background: var(--ok-fg); }
+    .dot-soon       { background: var(--soon-fg); }
+    .dot-overdue    { background: var(--over-fg); }
+    .dot-on-break   { background: var(--break-fg); }
+    .dot-break-over { background: var(--over-fg); }
+
+    .missed-count {
+      font-size: var(--cell-font, 15px);
+      font-weight: 700;
+      color: #dc2626;
+    }
+
+    .missed-count.zero { color: #aaa; font-weight: 400; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: #aaa;
+      font-size: clamp(14px, 2vh, 24px);
+    }
+
+    .updated-at {
+      margin-top: 1vh;
+      font-size: clamp(10px, 1.2vh, 16px);
+      color: #bbb;
+      text-align: right;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="left-col">
+  <h1>Break Adherence</h1>
+  <div class="date-display" id="date-display">—</div>
+  <div class="time-display" id="time-display">—</div>
+  <div class="missed-badge zero" id="missed-badge">0 Missed Breaks</div>
+  <div class="dash-messages" id="dash-messages"></div>
+</div>
+
+<div class="right-col">
+  <div class="error-bar" id="error-bar"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Time Until Break</th>
+          <th class="right">Missed Today</th>
+        </tr>
+      </thead>
+      <tbody id="worker-tbody">
+        <tr><td colspan="3" class="empty">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="updated-at">
+    <span id="updated-at"></span>
+    <span id="refresh-countdown"></span>
+  </div>
+</div>
+
+<script>
+  // --- Layout ---
+  let currentWorkerCount = 0;
+
+  function updateLayout() {
+    requestAnimationFrame(() => {
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+      const bodyPad  = vh * 0.04;
+      const theadH   = document.querySelector('thead').offsetHeight;
+      const updatedH = document.getElementById('updated-at').offsetHeight + vh * 0.01;
+      const available = vh - bodyPad - theadH - updatedH;
+      const rowH = Math.floor(available / 15);
+      const cellFont = Math.max(Math.min(rowH * 0.30, vw * 0.016, 40), 13);
+      const root = document.documentElement;
+      root.style.setProperty('--row-height', rowH + 'px');
+      root.style.setProperty('--cell-font',  (cellFont * 1.25) + 'px');
+      root.style.setProperty('--name-font',  (cellFont * 1.35) + 'px');
+      root.style.setProperty('--job-font',   (cellFont * 0.72) + 'px');
+      root.style.setProperty('--pill-font',  (cellFont * 1.15) + 'px');
+      root.style.setProperty('--dot-size',   Math.max(cellFont * 0.32, 6) + 'px');
+      root.style.setProperty('--th-font',    Math.max(cellFont * 0.60, 10) + 'px');
+    });
+  }
+
+  window.addEventListener('resize', updateLayout);
+
+  // --- Clock ---
+  const DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('date-display').textContent =
+      `${DAYS[now.getDay()]} ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+    document.getElementById('time-display').textContent =
+      now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // --- Formatting ---
+  function fmtMinutes(min) {
+    if (min < 0) {
+      const abs = Math.abs(min);
+      return abs >= 60
+        ? `${Math.floor(abs / 60)}h ${abs % 60}m overdue`
+        : `${abs}m overdue`;
+    }
+    return min >= 60
+      ? `${Math.floor(min / 60)}h ${min % 60}m`
+      : `${min}m`;
+  }
+
+  const BREAK_DURATION_MINS = 10;
+
+  function updateBreakTimers() {
+    document.querySelectorAll('[data-break-started]').forEach(pill => {
+      const elapsed = (Date.now() - new Date(pill.dataset.breakStarted).getTime()) / 60000;
+      const remaining = Math.ceil(BREAK_DURATION_MINS - elapsed);
+      const timer = pill.querySelector('.break-timer');
+      if (remaining > 0) {
+        pill.className = 'break-pill pill-on-break';
+        pill.querySelector('.dot').className = 'dot dot-on-break';
+        timer.textContent = `${remaining}m`;
+      } else {
+        const over = Math.floor(elapsed - BREAK_DURATION_MINS);
+        pill.className = 'break-pill pill-break-over';
+        pill.querySelector('.dot').className = 'dot dot-break-over';
+        timer.textContent = over > 0 ? `${over}m over` : 'over';
+      }
+    });
+  }
+  setInterval(updateBreakTimers, 1000);
+
+  function pillWidth(min) {
+    const MAX_EM = 24;
+    const MIN_EM = MAX_EM / 3; // 8em — fixed size at ≤30m, on break, break over
+    if (min === null || min <= 30) return MIN_EM + 'em';
+    const ratio = Math.min(min - 30, 150) / 150; // 0 at 30m → 1 at 180m
+    return (MIN_EM + ratio * (MAX_EM - MIN_EM)).toFixed(1) + 'em';
+  }
+
+  // --- Render ---
+  function render(data) {
+    const tbody  = document.getElementById('worker-tbody');
+    const badge  = document.getElementById('missed-badge');
+    const errBar = document.getElementById('error-bar');
+    const msgBox = document.getElementById('dash-messages');
+
+    errBar.style.display = 'none';
+
+    // Theme
+    const t = data.theme || {};
+    const r = document.documentElement.style;
+    if (t.ok)    { r.setProperty('--ok-fg', t.ok.fg);       r.setProperty('--ok-bg', t.ok.bg); }
+    if (t.soon)  { r.setProperty('--soon-fg', t.soon.fg);   r.setProperty('--soon-bg', t.soon.bg); }
+    if (t.break) { r.setProperty('--break-fg', t.break.fg); r.setProperty('--break-bg', t.break.bg); }
+    if (t.over)  { r.setProperty('--over-fg', t.over.fg);   r.setProperty('--over-bg', t.over.bg); }
+
+    // Messages
+    const msgs = (data.messages || []).filter(m => m.text && m.text.trim());
+    msgBox.innerHTML = msgs.map(m =>
+      `<div class="dash-msg" style="color:${esc(m.fg)};border-color:${esc(m.fg)};background:${esc(m.bg)}">${esc(m.text)}</div>`
+    ).join('');
+
+    const missed = data.totalMissed || 0;
+    badge.textContent = `${missed} Missed Break${missed !== 1 ? 's' : ''}`;
+    badge.className = 'missed-badge' + (missed === 0 ? ' zero' : '');
+
+    if (!data.workers || data.workers.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" class="empty">No workers currently clocked in.</td></tr>';
+      currentWorkerCount = 0;
+      updateLayout();
+      return;
+    }
+
+    tbody.innerHTML = data.workers.map(w => {
+      const statusClass = { ok: 'pill-ok', soon: 'pill-soon', overdue: 'pill-overdue', 'on-break': 'pill-on-break' }[w.status] || 'pill-ok';
+      const dotClass    = { ok: 'dot-ok',  soon: 'dot-soon',  overdue: 'dot-overdue',  'on-break': 'dot-on-break'  }[w.status] || 'dot-ok';
+      const missedClass = w.missedBreaks > 0 ? 'missed-count' : 'missed-count zero';
+
+      const pillAttr = w.breakStartedAt ? `data-break-started="${w.breakStartedAt}"` : `style="min-width:${pillWidth(w.minutesUntilBreak)}"`;
+      const pillContent = w.breakStartedAt
+        ? `<span class="dot ${dotClass}"></span><span class="break-timer"></span>`
+        : `<span class="dot ${dotClass}"></span>${fmtMinutes(w.minutesUntilBreak)}`;
+
+      return `<tr>
+        <td><div class="worker-name">${esc(w.name)}</div></td>
+        <td>
+          <span class="break-pill ${statusClass}" ${pillAttr}>
+            ${pillContent}
+          </span>
+        </td>
+        <td class="right"><span class="${missedClass}">${w.missedBreaks}</span></td>
+      </tr>`;
+    }).join('');
+
+    currentWorkerCount = data.workers.length;
+    updateLayout();
+
+    if (data.updatedAt) {
+      const u = new Date(data.updatedAt);
+      document.getElementById('updated-at').textContent =
+        `Last updated ${u.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}`;
+    }
+  }
+
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // --- Fetch ---
+  // Location comes from ?loc=<name> in the URL. The Pi opens
+  // /?loc=loc1 (or whichever location) and that determines which set
+  // of Toast credentials the Worker uses on the back end.
+  const LOCATION = new URLSearchParams(window.location.search).get('loc') || '';
+  let failCount = 0;
+  async function fetchData() {
+    try {
+      const res = await fetch(`/api/data?loc=${encodeURIComponent(LOCATION)}`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      failCount = 0;
+      render(data);
+    } catch (e) {
+      failCount++;
+      const errBar = document.getElementById('error-bar');
+      errBar.textContent = `Could not load data: ${e.message}`;
+      errBar.style.display = 'block';
+      if (failCount >= 3) {
+        setTimeout(() => location.reload(), 5000);
+      }
+    }
+  }
+
+  let nextRefreshAt = Date.now() + 60_000;
+
+  function updateCountdown() {
+    const secs = Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
+    document.getElementById('refresh-countdown').textContent = ` · Refresh in ${secs}s`;
+  }
+  setInterval(updateCountdown, 1000);
+
+  async function scheduledFetch() {
+    await fetchData();
+    nextRefreshAt = Date.now() + 60_000;
+  }
+
+  updateLayout();
+  fetchData();
+  nextRefreshAt = Date.now() + 60_000;
+  setInterval(scheduledFetch, 60_000);
+</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f0f0;
+      padding: 24px 16px;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    .page-layout {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      max-width: 1000px;
+    }
+
+    .admin-panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .admin-panel h1 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .admin-panel p  { color: #888; font-size: 14px; margin-bottom: 24px; }
+
+    .message-boxes { display: flex; flex-direction: column; gap: 20px; }
+
+    .message-box {
+      border: 1px solid #e8e8f0;
+      border-radius: 10px;
+      padding: 18px;
+      background: #fafafa;
+    }
+
+    .message-box-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #aaa;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 68px;
+      background: #fff;
+      color: #1a1a2e;
+      outline: none;
+    }
+    textarea:focus { border-color: #2563eb; }
+
+    .color-row { display: flex; gap: 20px; margin-top: 12px; flex-wrap: wrap; }
+    .color-field { display: flex; align-items: center; gap: 8px; }
+    .color-field label { font-size: 13px; color: #555; }
+    .color-field input[type="color"] {
+      width: 44px; height: 44px;
+      border: 1px solid #ddd; border-radius: 8px;
+      cursor: pointer; padding: 2px; background: #fff;
+    }
+
+    .pin-row {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pin-row label { font-size: 14px; color: #555; font-weight: 500; }
+    .pin-row input[type="password"] {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 16px;
+      width: 180px;
+      outline: none;
+    }
+    .pin-row input:focus { border-color: #2563eb; }
+
+    .admin-actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+
+    .btn-save {
+      background: #2563eb; color: #fff;
+      border: none; border-radius: 8px;
+      padding: 14px 28px; font-size: 16px; font-weight: 600;
+      cursor: pointer; flex: 1;
+    }
+    .btn-save:hover { background: #1d4ed8; }
+
+    .btn-clear {
+      background: #fff; color: #dc2626;
+      border: 2px solid #dc2626; border-radius: 8px;
+      padding: 14px 28px; font-size: 16px; font-weight: 600;
+      cursor: pointer; flex: 1;
+    }
+    .btn-clear:hover { background: #fee2e2; }
+
+    .status-msg {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+    .status-msg.ok  { color: #166534; }
+    .status-msg.err { color: #991b1b; }
+
+    /* Pill colors section */
+    .section-divider {
+      border: none; border-top: 1px solid #e8e8f0;
+      margin: 24px 0 20px;
+    }
+
+    .section-title {
+      font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: #aaa; margin-bottom: 14px;
+    }
+
+    .pill-rows { display: flex; flex-direction: column; gap: 12px; }
+
+    .pill-row {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    .pill-state-label {
+      font-size: 13px; font-weight: 600; color: #555;
+      width: 80px; flex-shrink: 0;
+    }
+
+    .pill-preview-wrap { flex-shrink: 0; min-width: 90px; }
+
+    .pill-preview {
+      display: inline-block;
+      padding: 5px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 700;
+      border-width: 0px; border-style: solid;
+      white-space: nowrap;
+    }
+
+    /* Preview */
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      width: 280px;
+    }
+
+    .preview-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    .dashboard-preview {
+      background: #f4f5f7;
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .preview-title {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: #555; margin-bottom: 5px;
+    }
+    .preview-date  { font-size: 26px; font-weight: 300; color: #222; line-height: 1.1; }
+    .preview-time  { font-size: 14px; color: #777; margin-top: 3px; margin-bottom: 12px; }
+    .preview-badge {
+      display: inline-block;
+      border: 2px solid #aaa; color: #aaa;
+      border-radius: 8px; padding: 5px 12px;
+      font-size: 13px; font-weight: 600;
+      background: #fff; margin-bottom: 12px;
+    }
+    .preview-messages { display: flex; flex-direction: column; gap: 8px; }
+    .preview-msg {
+      border-radius: 10px; padding: 9px 13px;
+      font-size: 15px; font-weight: 600;
+      border-width: 2px; border-style: solid;
+      line-height: 1.35; word-break: break-word;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 16px 12px; }
+
+      .page-layout { flex-direction: column; gap: 20px; }
+
+      .preview-col { width: 100%; }
+
+      .admin-panel { padding: 20px 16px; }
+
+      textarea { font-size: 16px; min-height: 80px; }
+
+      .color-row { gap: 16px; }
+
+      .color-field input[type="color"] { width: 48px; height: 48px; }
+
+      .pin-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .pin-row input[type="password"] { width: 100%; }
+
+      .admin-actions { flex-direction: column; }
+      .btn-save, .btn-clear { width: 100%; padding: 16px; }
+
+      .pill-row { gap: 10px; }
+      .pill-state-label { width: 70px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-layout">
+  <div class="admin-panel">
+    <h1>Dashboard Messages</h1>
+    <p>Messages appear on the break dashboard below the missed break badge. Leave blank to hide.</p>
+
+    <div class="message-boxes">
+      <div class="message-box">
+        <div class="message-box-label">Message 1</div>
+        <textarea id="msg1" placeholder="Enter a message for staff..." oninput="updatePreview()"></textarea>
+        <div class="color-row">
+          <div class="color-field">
+            <label>Font &amp; border</label>
+            <input type="color" id="fg1" value="#cc2222" oninput="updatePreview()">
+          </div>
+          <div class="color-field">
+            <label>Background</label>
+            <input type="color" id="bg1" value="#fce8e8" oninput="updatePreview()">
+          </div>
+        </div>
+      </div>
+
+      <div class="message-box">
+        <div class="message-box-label">Message 2</div>
+        <textarea id="msg2" placeholder="Enter a second message..." oninput="updatePreview()"></textarea>
+        <div class="color-row">
+          <div class="color-field">
+            <label>Font &amp; border</label>
+            <input type="color" id="fg2" value="#1d4ed8" oninput="updatePreview()">
+          </div>
+          <div class="color-field">
+            <label>Background</label>
+            <input type="color" id="bg2" value="#dbeafe" oninput="updatePreview()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-title">Pill Colors</div>
+    <div class="pill-rows">
+      <div class="pill-row">
+        <span class="pill-state-label">Ok</span>
+        <div class="pill-preview-wrap"><span class="pill-preview" id="prev-ok">● 2h 30m</span></div>
+        <div class="color-field"><label>Font &amp; border</label><input type="color" id="ok-fg" value="#166534" oninput="updatePillPrev()"></div>
+        <div class="color-field"><label>Background</label><input type="color" id="ok-bg" value="#dcfce7" oninput="updatePillPrev()"></div>
+      </div>
+      <div class="pill-row">
+        <span class="pill-state-label">Soon</span>
+        <div class="pill-preview-wrap"><span class="pill-preview" id="prev-soon">● 22m</span></div>
+        <div class="color-field"><label>Font &amp; border</label><input type="color" id="soon-fg" value="#92400e" oninput="updatePillPrev()"></div>
+        <div class="color-field"><label>Background</label><input type="color" id="soon-bg" value="#fef3c7" oninput="updatePillPrev()"></div>
+      </div>
+      <div class="pill-row">
+        <span class="pill-state-label">On Break</span>
+        <div class="pill-preview-wrap"><span class="pill-preview" id="prev-break">● 8m</span></div>
+        <div class="color-field"><label>Font &amp; border</label><input type="color" id="break-fg" value="#1e40af" oninput="updatePillPrev()"></div>
+        <div class="color-field"><label>Background</label><input type="color" id="break-bg" value="#dbeafe" oninput="updatePillPrev()"></div>
+      </div>
+      <div class="pill-row">
+        <span class="pill-state-label">Break Over</span>
+        <div class="pill-preview-wrap"><span class="pill-preview" id="prev-over">● 3m over</span></div>
+        <div class="color-field"><label>Font &amp; border</label><input type="color" id="over-fg" value="#991b1b" oninput="updatePillPrev()"></div>
+        <div class="color-field"><label>Background</label><input type="color" id="over-bg" value="#fee2e2" oninput="updatePillPrev()"></div>
+      </div>
+    </div>
+
+    <div class="pin-row">
+      <label>PIN</label>
+      <input type="password" id="pin" placeholder="Enter PIN to save">
+    </div>
+
+    <div class="admin-actions">
+      <button class="btn-save" onclick="save()">Save to Dashboard</button>
+      <button class="btn-clear" onclick="clearAll()">Clear All</button>
+    </div>
+
+    <div class="status-msg" id="status"></div>
+  </div>
+
+  <div class="preview-col">
+    <div class="preview-label">Dashboard Preview</div>
+    <div class="dashboard-preview">
+      <div class="preview-title">Break Adherence</div>
+      <div class="preview-date" id="prev-date">—</div>
+      <div class="preview-time" id="prev-time">—</div>
+      <div class="preview-badge">0 Missed Breaks</div>
+      <div class="preview-messages" id="preview-messages"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Live clock in preview
+  const DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function tick() {
+    const n = new Date();
+    document.getElementById('prev-date').textContent = `${DAYS[n.getDay()]} ${MONTHS[n.getMonth()]} ${n.getDate()}`;
+    document.getElementById('prev-time').textContent = n.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  }
+  setInterval(tick, 1000); tick();
+
+  function updatePillPrev() {
+    const pills = [
+      { id: 'prev-ok',    fg: 'ok-fg',    bg: 'ok-bg' },
+      { id: 'prev-soon',  fg: 'soon-fg',  bg: 'soon-bg' },
+      { id: 'prev-break', fg: 'break-fg', bg: 'break-bg' },
+      { id: 'prev-over',  fg: 'over-fg',  bg: 'over-bg' },
+    ];
+    pills.forEach(({ id, fg, bg }) => {
+      const el = document.getElementById(id);
+      el.style.color = document.getElementById(fg).value;
+      el.style.background = document.getElementById(bg).value;
+    });
+  }
+
+  // Load current saved messages + theme
+  fetch('/api/messages').then(r => r.json()).then(d => {
+    const msgs = d.messages || [];
+    if (msgs[0]) { document.getElementById('msg1').value = msgs[0].text || ''; document.getElementById('fg1').value = msgs[0].fg || '#cc2222'; document.getElementById('bg1').value = msgs[0].bg || '#fce8e8'; }
+    if (msgs[1]) { document.getElementById('msg2').value = msgs[1].text || ''; document.getElementById('fg2').value = msgs[1].fg || '#1d4ed8'; document.getElementById('bg2').value = msgs[1].bg || '#dbeafe'; }
+    const t = d.theme || {};
+    if (t.ok)    { document.getElementById('ok-fg').value = t.ok.fg;       document.getElementById('ok-bg').value = t.ok.bg; }
+    if (t.soon)  { document.getElementById('soon-fg').value = t.soon.fg;   document.getElementById('soon-bg').value = t.soon.bg; }
+    if (t.break) { document.getElementById('break-fg').value = t.break.fg; document.getElementById('break-bg').value = t.break.bg; }
+    if (t.over)  { document.getElementById('over-fg').value = t.over.fg;   document.getElementById('over-bg').value = t.over.bg; }
+    updatePreview(); updatePillPrev();
+  }).catch(() => { updatePreview(); updatePillPrev(); });
+
+  function updatePreview() {
+    const container = document.getElementById('preview-messages');
+    container.innerHTML = '';
+    [{ t: 'msg1', fg: 'fg1', bg: 'bg1' }, { t: 'msg2', fg: 'fg2', bg: 'bg2' }].forEach(({ t, fg, bg }) => {
+      const text = document.getElementById(t).value.trim();
+      if (!text) return;
+      const el = document.createElement('div');
+      el.className = 'preview-msg';
+      el.style.color = document.getElementById(fg).value;
+      el.style.borderColor = document.getElementById(fg).value;
+      el.style.backgroundColor = document.getElementById(bg).value;
+      el.textContent = text;
+      container.appendChild(el);
+    });
+  }
+
+  async function save() {
+    const pin = document.getElementById('pin').value;
+    const status = document.getElementById('status');
+    if (!pin) { status.textContent = 'Please enter your PIN.'; status.className = 'status-msg err'; return; }
+    const messages = [
+      { text: document.getElementById('msg1').value.trim(), fg: document.getElementById('fg1').value, bg: document.getElementById('bg1').value },
+      { text: document.getElementById('msg2').value.trim(), fg: document.getElementById('fg2').value, bg: document.getElementById('bg2').value },
+    ];
+    const theme = {
+      ok:    { fg: document.getElementById('ok-fg').value,    bg: document.getElementById('ok-bg').value },
+      soon:  { fg: document.getElementById('soon-fg').value,  bg: document.getElementById('soon-bg').value },
+      break: { fg: document.getElementById('break-fg').value, bg: document.getElementById('break-bg').value },
+      over:  { fg: document.getElementById('over-fg').value,  bg: document.getElementById('over-bg').value },
+    };
+    try {
+      const res = await fetch('/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, messages, theme }) });
+      const data = await res.json();
+      if (res.ok) {
+        status.textContent = 'Saved — dashboard will update within 60 seconds.';
+        status.className = 'status-msg ok';
+        document.getElementById('pin').value = '';
+      } else {
+        status.textContent = data.error || 'Save failed.';
+        status.className = 'status-msg err';
+      }
+    } catch (e) {
+      status.textContent = 'Network error — could not reach server.';
+      status.className = 'status-msg err';
+    }
+  }
+
+  function clearAll() {
+    document.getElementById('msg1').value = '';
+    document.getElementById('msg2').value = '';
+    document.getElementById('fg1').value = '#000000';
+    document.getElementById('bg1').value = '#ffffff';
+    document.getElementById('fg2').value = '#000000';
+    document.getElementById('bg2').value = '#ffffff';
+    document.getElementById('ok-fg').value = '#166534';    document.getElementById('ok-bg').value = '#dcfce7';
+    document.getElementById('soon-fg').value = '#92400e';  document.getElementById('soon-bg').value = '#fef3c7';
+    document.getElementById('break-fg').value = '#1e40af'; document.getElementById('break-bg').value = '#dbeafe';
+    document.getElementById('over-fg').value = '#991b1b';  document.getElementById('over-bg').value = '#fee2e2';
+    updatePreview(); updatePillPrev();
+  }
+</script>
+</body>
+</html>
